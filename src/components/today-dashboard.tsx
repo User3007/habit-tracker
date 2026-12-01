@@ -108,7 +108,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
       .insert({ user_id: userId, name: trimmedName, color })
       .select("id, name, color, created_at, archived")
       .single();
-    if (createError) setError(createError.message);
+    if (createError) setError(`Could not add habit: ${createError.message}`);
     else {
       setHabits((previous) => [...previous, toHabit(data)]);
       setName("");
@@ -135,7 +135,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
       .from("habit_logs")
       .upsert({ habit_id: id, date: today, completed }, { onConflict: "habit_id,date" });
     if (saveError) {
-      setError(saveError.message);
+      setError(`Could not save completion: ${saveError.message}`);
       if (today === getLocalDate()) {
         setCompletedIds((previous) => {
           const next = new Set(previous);
@@ -170,7 +170,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
       .eq("user_id", userId)
       .select("id, name, color, created_at, archived")
       .single();
-    if (updateError) setError(updateError.message);
+    if (updateError) setError(`Could not update habit: ${updateError.message}`);
     else if ("archived" in changes) {
       setLoading(true);
       setReload((value) => value + 1);
@@ -196,7 +196,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
     setError("");
     const { error: signOutError } = await createClient().auth.signOut();
     if (signOutError) {
-      setError(signOutError.message);
+      setError(`Could not sign out: ${signOutError.message}`);
       setSigningOut(false);
       return;
     }
@@ -215,21 +215,21 @@ export function TodayDashboard({ userId }: { userId: string }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-10 sm:px-8 sm:py-16">
-      <header className="mb-8 flex items-start justify-between gap-4 sm:mb-10">
-        <div>
+    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-8 sm:py-16">
+      <header className="mb-8 flex flex-wrap items-start justify-between gap-4 sm:mb-10">
+        <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-700">Habit tracker</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">Hello, today.</h1>
           <p className="mt-2 text-base text-stone-500">{formattedDate}</p>
         </div>
-        <button type="button" onClick={signOut} disabled={signingOut} className="shrink-0 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50">
+        <button type="button" onClick={signOut} disabled={signingOut} className="min-h-11 shrink-0 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50">
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </header>
       <div className="space-y-5">
-        <button type="button" disabled={busy} onClick={() => setShowProgress(true)} className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-stone-50 disabled:opacity-50">View progress</button>
+        <button type="button" disabled={busy} onClick={() => setShowProgress(true)} className="min-h-11 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-stone-50 disabled:opacity-50">View progress</button>
         {loading ? (
-          <p role="status" className="text-sm text-stone-500">Loading your habits…</p>
+          <p role="status" aria-live="polite" className="rounded-xl border border-stone-200 bg-white px-4 py-5 text-sm text-stone-600">Loading your habits…</p>
         ) : loadError ? (
           <div role="alert" className="rounded-2xl border border-red-200 bg-white p-6 text-sm text-red-700">
             <p>Could not load your habits: {loadError}</p>
@@ -239,51 +239,49 @@ export function TodayDashboard({ userId }: { userId: string }) {
           <>
             <DailyProgress completed={completedIds.size} total={habits.length} />
             <HabitList habits={habits} completedIds={completedIds} onToggle={toggleHabit} onEdit={(id, name, color) => updateHabit(id, { name, color })} onArchive={archiveHabit} savingIds={savingIds} busy={busy} />
-            {habits.length === 0 && <p className="text-sm text-stone-500">No habits yet. Add one to get started.</p>}
-            <form onSubmit={createHabit} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            {habits.length === 0 && <p className="rounded-xl border border-dashed border-stone-300 px-4 py-5 text-sm leading-6 text-stone-600">{archivedHabits.length ? "No active habits today. Add a habit or restore one from Archived habits." : "No habits yet. Add one below to get started."}</p>}
+            <form onSubmit={createHabit} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
               <h2 className="text-lg font-semibold text-stone-900">Add a habit</h2>
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <label className="min-w-0 flex-1 text-sm font-medium text-stone-700">
                   Name
-                  <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 block w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900" />
+                  <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900" />
                 </label>
                 <label className="text-sm font-medium text-stone-700">
                   Color
-                  <input type="color" value={color} onChange={(event) => setColor(event.target.value)} className="mt-1 block h-10 w-12 cursor-pointer rounded border border-stone-300 bg-white p-1" />
+                  <input type="color" value={color} onChange={(event) => setColor(event.target.value)} className="mt-1 block h-11 w-12 cursor-pointer rounded border border-stone-300 bg-white p-1" />
                 </label>
-                <button type="submit" disabled={busy || !name.trim()} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+                <button type="submit" disabled={busy || !name.trim()} className="min-h-11 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
                   {creating ? "Adding…" : "Add habit"}
                 </button>
               </div>
             </form>
-            <section aria-labelledby="archived-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <section aria-labelledby="archived-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="archived-heading" className="text-lg font-semibold text-stone-900">Archived habits</h2>
-                <button type="button" aria-expanded={showArchived} aria-controls="archived-habits" onClick={() => setShowArchived((value) => !value)} className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+                <button type="button" aria-expanded={showArchived} aria-controls="archived-habits" onClick={() => setShowArchived((value) => !value)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800">
                   {showArchived ? "Hide archived" : "View archived"}
                 </button>
               </div>
-              {showArchived && (
-                <div id="archived-habits" className="mt-4">
-                  {archivedHabits.length === 0 ? <p className="text-sm text-stone-500">No archived habits.</p> : (
-                    <ul className="divide-y divide-stone-100">
-                      {archivedHabits.map((habit) => (
-                        <li key={habit.id} className="flex items-center gap-3 py-3">
-                          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: habit.color }} />
-                          <span className="min-w-0 flex-1 break-words text-stone-800">{habit.name}</span>
-                          <button type="button" disabled={busy} onClick={() => void updateHabit(habit.id, { archived: false })} aria-label={`Restore ${habit.name}`} className="text-sm font-semibold text-emerald-700 hover:text-emerald-800 disabled:opacity-50">
-                            {savingIds.has(habit.id) ? "Restoring…" : "Restore"}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
+              <div id="archived-habits" hidden={!showArchived} className="mt-4">
+                {archivedHabits.length === 0 ? <p className="text-sm text-stone-500">No archived habits.</p> : (
+                  <ul className="divide-y divide-stone-100">
+                    {archivedHabits.map((habit) => (
+                      <li key={habit.id} className="flex items-center gap-3 py-3">
+                        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: habit.color }} />
+                        <span className="min-w-0 flex-1 break-words text-stone-800">{habit.name}</span>
+                        <button type="button" disabled={busy} onClick={() => void updateHabit(habit.id, { archived: false })} aria-label={`Restore ${habit.name}`} aria-live="polite" aria-busy={savingIds.has(habit.id)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50">
+                          {savingIds.has(habit.id) ? "Restoring…" : "Restore"}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </section>
           </>
         )}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" aria-live="assertive" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">{error}</p>}
       </div>
       <p className="mt-6 text-center text-sm text-stone-500">Small steps, one day at a time.</p>
     </main>

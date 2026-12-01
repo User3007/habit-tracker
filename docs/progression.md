@@ -15,9 +15,15 @@
 - Archive-state events track eligibility from the migration baseline onward; earlier archive history is unknown.
 - Manual verification passed: archive and restore periods, global streaks, local-date and month boundaries, persisted history, 375px display, and cross-user isolation.
 
+## Phase 5 — Product Polish (Complete)
+
+- Improved loading, pending-action, error, rollback, and empty states across the dashboard and progress views.
+- Improved keyboard focus visibility, accessible status and calendar descriptions, action target sizing, and layouts for narrow screens.
+- Consolidated analytics scope and eligibility guidance, and corrected zero-streak wording.
+- Manual verification passed: authenticated pages had no overlap or page-level horizontal overflow at 320px; keyboard focus was visible, Edit opened with Enter and closed with Escape, offline completion errors rolled back correctly, and create, edit, archive, restore, and refresh continued to work.
+
 ## Unapproved future work
 
-- **Polish:** improve the experience and visual presentation.
 - **Deployment:** prepare the application for hosting, potentially on Vercel.
 
 ### Deferred Ideas

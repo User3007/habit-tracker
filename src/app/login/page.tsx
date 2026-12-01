@@ -70,18 +70,18 @@ function LoginForm() {
       <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
         <div>
           <label htmlFor="email" className="block text-sm font-medium text-stone-700">Email</label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+          <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
         </div>
         <div>
           <label htmlFor="password" className="block text-sm font-medium text-stone-700">Password</label>
-          <input id="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+          <input id="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-stone-300 px-3 py-2 text-stone-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
         </div>
         {(error || callbackError) && <p role="alert" className="text-sm text-red-700">{error || "Unable to confirm your email. Open the link in the same browser where you signed up, or try again."}</p>}
         {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
-        <button type="submit" disabled={loading} className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+        <button type="submit" disabled={loading} className="min-h-11 w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
           {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
         </button>
-        <button type="button" onClick={switchMode} disabled={loading} className="w-full text-sm font-medium text-emerald-700 hover:text-emerald-800 disabled:opacity-50">
+        <button type="button" onClick={switchMode} disabled={loading} className="min-h-11 w-full rounded-lg text-sm font-medium text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50">
           {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
         </button>
       </form>

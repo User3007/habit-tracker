@@ -41,12 +41,12 @@ export function MonthlyCalendar({ today, scopeName, dayState }: { today: string;
   const heading = new Date(`${month}-01T12:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   return (
-    <section aria-labelledby="calendar-heading" className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+    <section aria-labelledby="calendar-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
       <h2 id="calendar-heading" className="break-words text-lg font-semibold text-stone-900">{scopeName} calendar</h2>
       <div className="mt-4 flex items-center justify-between gap-2">
-        <button type="button" disabled={month <= "0001-01"} onClick={() => setMonth((value) => moveMonth(value, -1))} aria-label="Previous month" className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">‹</button>
+        <button type="button" disabled={month <= "0001-01"} onClick={() => setMonth((value) => moveMonth(value, -1))} aria-label="Previous month" className="min-h-11 min-w-11 rounded-lg border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">‹</button>
         <h3 aria-live="polite" className="text-center font-semibold text-stone-900">{heading}</h3>
-        <button type="button" disabled={month >= "9999-12"} onClick={() => setMonth((value) => moveMonth(value, 1))} aria-label="Next month" className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">›</button>
+        <button type="button" disabled={month >= "9999-12"} onClick={() => setMonth((value) => moveMonth(value, 1))} aria-label="Next month" className="min-h-11 min-w-11 rounded-lg border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">›</button>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-stone-500">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((weekday) => <span key={weekday}>{weekday}</span>)}
@@ -59,7 +59,7 @@ export function MonthlyCalendar({ today, scopeName, dayState }: { today: string;
             <li key={date} title={`${date}: ${labels[state]}`} className={`flex min-h-10 min-w-0 flex-col items-center justify-center rounded-md text-sm ${styles[state]}`}>
               <span aria-hidden="true">{day}</span>
               <span aria-hidden="true" className="text-xs leading-none">{symbols[state]}</span>
-              <span className="sr-only">{date}: {labels[state]}</span>
+              <span className="sr-only">{new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" })}, {date}: {labels[state]}</span>
             </li>
           );
         })}

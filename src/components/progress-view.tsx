@@ -23,6 +23,10 @@ function rateLabel(rate: { completed: number; eligible: number }) {
   return rate.eligible ? `${Math.round(rate.completed / rate.eligible * 100)}%` : "—";
 }
 
+function streakLabel(value: number, lowerBound: boolean) {
+  return value === 0 ? "0 days" : `${lowerBound ? "At least " : ""}${value} days`;
+}
+
 const dayStatusLabels: Record<DayState, string> = {
   complete: "Complete",
   incomplete: "Incomplete",
@@ -145,49 +149,48 @@ export function ProgressView({ userId, today, onBack }: { userId: string; today:
     : globalDayState(timelines, date, today);
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-10 sm:px-8 sm:py-16">
+    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-8 sm:py-16">
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4 sm:mb-10">
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-700">Habit tracker</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">Your progress</h1>
           <p className="mt-2 text-base text-stone-500">A look at your habits over time.</p>
         </div>
-        <button type="button" onClick={onBack} className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Back to today</button>
+        <button type="button" onClick={onBack} className="min-h-11 shrink-0 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">Back to today</button>
       </header>
-      {habitsLoading ? <p role="status" className="text-sm text-stone-500">Loading your habits…</p> : habitsError ? (
+      {habitsLoading ? <p role="status" aria-live="polite" className="rounded-xl border border-stone-200 bg-white px-4 py-5 text-sm text-stone-600">Loading your progress…</p> : habitsError ? (
         <div role="alert" className="rounded-2xl border border-red-200 bg-white p-6 text-sm text-red-700">
           <p>Could not load your progress: {habitsError}</p>
-          <button type="button" onClick={() => setReload((value) => value + 1)} className="mt-3 font-semibold underline">Try again</button>
+          <button type="button" onClick={() => setReload((value) => value + 1)} className="mt-3 min-h-11 rounded-lg px-3 font-semibold underline">Try again</button>
         </div>
-      ) : !habits.length || !streaks || !rate7 || !rate30 ? <p className="text-sm text-stone-500">No habits yet. Add a habit to see your progress.</p> : (
+      ) : !habits.length || !streaks || !rate7 || !rate30 ? <p className="rounded-xl border border-dashed border-stone-300 px-4 py-5 text-sm leading-6 text-stone-600">No habits to show yet. Add a habit from Today to see your progress.</p> : (
         <div className="space-y-5">
-          <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
             <label htmlFor="progress-habit" className="text-sm font-medium text-stone-700">Progress scope</label>
-            <select id="progress-habit" value={habit?.id ?? ""} onChange={(event) => { setSelectedId(event.target.value); setVisibleHistory(30); }} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900">
+            <select id="progress-habit" value={habit?.id ?? ""} onChange={(event) => { setSelectedId(event.target.value); setVisibleHistory(30); }} className="mt-1 block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900">
               <option value="">All habits</option>
               {habits.map((item) => <option key={item.id} value={item.id}>{item.name}{item.archived ? " (archived)" : ""}</option>)}
             </select>
           </section>
-          <section aria-labelledby="streak-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+          <section aria-labelledby="streak-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
             <h2 id="streak-heading" className="text-lg font-semibold text-stone-900">All-habits consistency</h2>
             {todayStatus && <p className="mt-2 text-sm text-stone-700">All habits today: <span className="font-semibold">{dayStatusLabels[todayStatus]}</span></p>}
-            <dl className="mt-5 grid grid-cols-2 gap-5">
-              <div><dt className="text-sm text-stone-500">Current streak</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{streaks.currentLowerBound ? "At least " : ""}{streaks.currentStreak} days</dd></div>
-              <div><dt className="text-sm text-stone-500">Longest streak</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{streaks.longestLowerBound ? "At least " : ""}{streaks.longestStreak} days</dd></div>
+            <dl className="mt-5 grid grid-cols-1 gap-5 min-[375px]:grid-cols-2">
+              <div><dt className="text-sm text-stone-500">Current streak</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{streakLabel(streaks.currentStreak, streaks.currentLowerBound)}</dd></div>
+              <div><dt className="text-sm text-stone-500">Longest streak</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{streakLabel(streaks.longestStreak, streaks.longestLowerBound)}</dd></div>
             </dl>
-            <p className="mt-5 text-sm text-stone-500">A day counts when all eligible habits are completed. Today can still be completed; days with no eligible habits break the streak.</p>
-            {(streaks.currentLowerBound || streaks.longestLowerBound) && <p className="mt-2 text-sm text-amber-800">Earlier archive history is unknown, so these streaks may be longer.</p>}
+            <p className="mt-5 text-sm text-stone-500">Today can still be completed; days with no eligible habits break the streak.</p>
           </section>
-          <section aria-labelledby="analytics-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+          <section aria-labelledby="analytics-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
             <h2 id="analytics-heading" className="break-words text-lg font-semibold text-stone-900">{scopeName} completion</h2>
-            <dl className="mt-5 grid grid-cols-2 gap-5">
+            <dl className="mt-5 grid grid-cols-1 gap-5 min-[375px]:grid-cols-2">
               <div><dt className="text-sm text-stone-500">Last 7 days</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{rateLabel(rate7)}</dd><p className="text-xs text-stone-500">{rate7.completed} / {rate7.eligible} known eligible days{rate7.unknown > 0 ? ` · ${rate7.unknown} unknown` : ""}</p></div>
               <div><dt className="text-sm text-stone-500">Last 30 days</dt><dd className="mt-1 text-xl font-semibold text-stone-900">{rateLabel(rate30)}</dd><p className="text-xs text-stone-500">{rate30.completed} / {rate30.eligible} known eligible days{rate30.unknown > 0 ? ` · ${rate30.unknown} unknown` : ""}</p></div>
             </dl>
-            <p className="mt-5 text-sm text-stone-500">{timeline ? "Rates include today and exclude dates when this habit was archived or not yet created." : "Rates include today and count days when all eligible habits were completed; habits do not count on dates when they were archived or not yet created."} Days with no eligible habits or unknown outcomes are excluded.</p>
+            <p className="mt-5 text-sm leading-6 text-stone-500">Rates include today and count known eligible dates only. Each habit is eligible from creation and while active; all-habits days require every eligible habit to be complete. Dates with no eligible habits or unknown outcomes are excluded. Archive history before tracking began is unknown and may make streaks underestimates.</p>
           </section>
           <MonthlyCalendar scopeName={scopeName} dayState={calendarDayState} today={today} />
-          {habit && timeline ? <section aria-labelledby="history-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+          {habit && timeline ? <section aria-labelledby="history-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
                 <h2 id="history-heading" className="break-words text-lg font-semibold text-stone-900">{scopeName} completion history</h2>
                 <p className="mt-1 text-sm text-stone-500">Completed days, newest first.</p>
                 {completedDates.length === 0 ? <p className="mt-4 text-sm text-stone-500">No completed days yet.</p> : (

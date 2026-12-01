@@ -5,13 +5,13 @@ type DailyProgressProps = {
 
 export function DailyProgress({ completed, total }: DailyProgressProps) {
   return (
-    <section aria-labelledby="progress-heading" className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+    <section aria-labelledby="progress-heading" className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <h2 id="progress-heading" className="text-lg font-semibold text-stone-900">Daily progress</h2>
           <p className="mt-1 text-sm text-stone-500">A little progress adds up.</p>
         </div>
-        <p aria-live="polite" className="shrink-0 text-sm font-semibold text-stone-700">
+        <p aria-live="polite" aria-atomic="true" className="shrink-0 text-sm font-semibold text-stone-700">
           {completed} / {total} completed
         </p>
       </div>
