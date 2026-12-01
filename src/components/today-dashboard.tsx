@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { DailyProgress } from "@/components/daily-progress";
 import { HabitList } from "@/components/habit-list";
+import { ProgressView } from "@/components/progress-view";
 import { createClient } from "@/lib/supabase/browser";
 import type { Habit } from "@/lib/types";
 
@@ -41,6 +42,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [archivedHabits, setArchivedHabits] = useState<Habit[]>([]);
   const [showArchived, setShowArchived] = useState(false);
+  const [showProgress, setShowProgress] = useState(false);
   const [completedIds, setCompletedIds] = useState<Set<string>>(() => new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -116,20 +118,32 @@ export function TodayDashboard({ userId }: { userId: string }) {
 
   async function toggleHabit(id: string) {
     if (busy) return;
+    if (today !== getLocalDate()) {
+      setError("The date has changed. Please wait for the dashboard to refresh.");
+      return;
+    }
     const completed = !completedIds.has(id);
     setSavingIds((previous) => new Set(previous).add(id));
     setError("");
+    setCompletedIds((previous) => {
+      const next = new Set(previous);
+      if (completed) next.add(id);
+      else next.delete(id);
+      return next;
+    });
     const { error: saveError } = await createClient()
       .from("habit_logs")
       .upsert({ habit_id: id, date: today, completed }, { onConflict: "habit_id,date" });
-    if (saveError) setError(saveError.message);
-    else if (today === getLocalDate()) {
-      setCompletedIds((previous) => {
-        const next = new Set(previous);
-        if (completed) next.add(id);
-        else next.delete(id);
-        return next;
-      });
+    if (saveError) {
+      setError(saveError.message);
+      if (today === getLocalDate()) {
+        setCompletedIds((previous) => {
+          const next = new Set(previous);
+          if (completed) next.delete(id);
+          else next.add(id);
+          return next;
+        });
+      }
     }
     setSavingIds((previous) => {
       const next = new Set(previous);
@@ -196,6 +210,10 @@ export function TodayDashboard({ userId }: { userId: string }) {
       })
     : "Today";
 
+  if (showProgress) {
+    return <ProgressView userId={userId} today={today} onBack={() => { setLoading(true); setReload((value) => value + 1); setShowProgress(false); }} />;
+  }
+
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-10 sm:px-8 sm:py-16">
       <header className="mb-8 flex items-start justify-between gap-4 sm:mb-10">
@@ -209,6 +227,7 @@ export function TodayDashboard({ userId }: { userId: string }) {
         </button>
       </header>
       <div className="space-y-5">
+        <button type="button" disabled={busy} onClick={() => setShowProgress(true)} className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-stone-50 disabled:opacity-50">View progress</button>
         {loading ? (
           <p role="status" className="text-sm text-stone-500">Loading your habits…</p>
         ) : loadError ? (

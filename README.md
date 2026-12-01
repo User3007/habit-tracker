@@ -4,7 +4,7 @@ A simple habit tracker for building consistency, tracking daily habits, and view
 
 ## Current status
 
-Phase 2 is complete: the responsive Today dashboard supports email/password authentication, habit creation, and persistent daily completion. Cross-user isolation was manually verified on the configured Supabase project; a new project still requires the setup below.
+Phase 3 is complete: the responsive Today dashboard supports authentication, habit management, and persistent daily completion. Phase 4 analytics is implemented and awaiting manual verification. Cross-user isolation was manually verified on the configured Supabase project; a new project still requires the setup below.
 
 Built with Next.js, TypeScript, Tailwind CSS, shadcn/ui, and Supabase.
 
@@ -17,7 +17,7 @@ npm install
 ```
 
 1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using your Supabase project settings. Never commit credentials.
-2. Review and run [`001_init.sql`](supabase/migrations/001_init.sql) in the Supabase SQL Editor for a new project. The app does not apply migrations automatically; do not rerun it on an already initialized database.
+2. Review and run [`001_init.sql`](supabase/migrations/001_init.sql) and then [`002_habit_archive_events.sql`](supabase/migrations/002_habit_archive_events.sql) in the Supabase SQL Editor for a new project. For an existing project, apply only migrations not already run. The app does not apply migrations automatically; analytics requires the archive-events migration.
 3. Enable the email provider and sign-ups in Supabase Auth. If email confirmation is enabled, configure the site URL, allow `http://localhost:3000/auth/callback` as a redirect URL, and confirm the email in the browser used to sign up.
 
 Start the development server:
@@ -33,6 +33,12 @@ Then open:
 For LAN access, open the computer's local IPv4 address on port 3000. The development server permits its current local IPv4 addresses; restart it if the address changes. HTTP does not encrypt passwords or session cookies, so use LAN access only on a trusted network. If signing up over LAN with email confirmation, also allow that origin's `/auth/callback` URL in Supabase Auth.
 
 ## Validation
+
+Run the analytics unit tests:
+
+```bash
+node --test src/lib/analytics.test.mjs
+```
 
 For application changes, run:
 

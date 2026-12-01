@@ -9,9 +9,14 @@
 - Archive with confirmation, view archived habits, and restore them without deleting logs.
 - Manual verification passed: persistence, completion history, loading and error states, and cross-user RLS isolation.
 
+## Phase 4 — Analytics (Complete)
+
+- Progress for active and archived habits, including overall daily streaks, overall or per-habit 7-day and 30-day completion rates and a navigable monthly calendar, plus per-habit completion history.
+- Archive-state events track eligibility from the migration baseline onward; earlier archive history is unknown.
+- Manual verification passed: archive and restore periods, global streaks, local-date and month boundaries, persisted history, 375px display, and cross-user isolation.
+
 ## Unapproved future work
 
-- **Analytics:** streaks, completion statistics, and a calendar heatmap.
 - **Polish:** improve the experience and visual presentation.
 - **Deployment:** prepare the application for hosting, potentially on Vercel.
 
